@@ -22,13 +22,28 @@ so they stay exact in combat and in instances. Position (corners, edges), size a
 options; by default only buffs from your own totems count. Totem buffs reach your own
 party only, so in a raid just your subgroup can get dots.
 
+## Totem alerts
+Fear lands before you can react, and a cleansing totem dropped mid-fight costs healing
+mana, so TotemSync warns you **before** the pull: an icon for Tremor Totem, Poison
+Cleansing Totem or Disease Cleansing Totem lights up next to the bars when a mob that
+fears / charms / sleeps, poisons or causes diseases is around you (your target, focus,
+mouseover or any enemy nameplate). Mobs joining mid-fight count too. The icon goes away
+once the totem is down.
+
+- The mob list (`Mobs.lua`) is built from the open cmangos Classic database
+  (`tools/build_mobs.py`); mobs whose poison or disease lands on your party out of
+  combat are learned and saved.
+- Inside dungeons and raids WoW: Forever hides which mob is which, so there you get a
+  dim reminder out of combat for what that dungeon's mobs cast, and a full alert at the
+  start of a boss fight that needs it.
+
 ## Commands
-- `/ts` — options (also in Options › AddOns › TotemSync)
-- `/ts unlock` / `/ts lock` — move the bars
-- `/ts reset` — reset position
-- `/ts test` — sample bars on any character
-- `/ts order 2134` — bar order (1 Fire, 2 Earth, 3 Water, 4 Air)
-- `/ts debug` — what the game reports for each totem slot and your buffs
+- `/tsync` or `/totemsync` — options (also in Options › AddOns › TotemSync)
+- `/tsync unlock` / `/tsync lock` — move the bars
+- `/tsync reset` — reset position
+- `/tsync test` — sample bars on any character
+- `/tsync order 2134` — bar order (1 Fire, 2 Earth, 3 Water, 4 Air)
+- `/tsync debug` — what the game reports for each totem slot and your buffs
 
 ## WoW: Forever notes
 Forever uses Midnight's addon restrictions: in combat, encounters and PvP the game hides
@@ -46,7 +61,7 @@ totem and aura data from addons ("secret values"). TotemSync works around that:
 - Nameplate sparks need friendly nameplates with totems shown, and work in the open world
   only: the game locks friendly nameplates away from addons in dungeons and raids.
 
-Tick periods and buff ids live in `Data.lua`. If one is off, run `/ts debug` with the
+Tick periods and buff ids live in `Data.lua`. If one is off, run `/tsync debug` with the
 totem down and open an issue.
 
 ## Credits

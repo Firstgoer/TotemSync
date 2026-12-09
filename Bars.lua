@@ -168,6 +168,7 @@ end
 
 function ns.CreateBars()
     container = CreateFrame("Frame", "TotemSyncBars", UIParent)
+    ns.barsFrame = container
     container:SetMovable(true)
     container:SetClampedToScreen(true)
     container:RegisterForDrag("LeftButton")
@@ -229,6 +230,8 @@ function ns.ApplyLayout()
     else
         container:SetSize(n * (w + 2) + (n - 1) * sp, h + 2)
     end
+
+    if ns.ApplyAlertLayout then ns.ApplyAlertLayout() end
 
     local unlocked = not db.locked
     -- above the settings window while it is being moved from there

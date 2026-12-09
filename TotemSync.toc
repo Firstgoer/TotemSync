@@ -12,8 +12,10 @@
 
 Locales.lua
 Data.lua
+Mobs.lua
 Core.lua
 Bars.lua
 Nameplates.lua
 Group.lua
+Alerts.lua
 Options.lua

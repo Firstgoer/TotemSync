@@ -69,6 +69,14 @@ ns.defaults = {
     dotPosition = "TOPRIGHT",
     dotSize = 6,
     dotInset = 2,
+    alerts = true,
+    alertFear = true,
+    alertPoison = true,
+    alertDisease = true,
+    alertDungeon = true,
+    alertSound = false,
+    alertSize = 24,
+    alertPosition = "ABOVE",
 }
 
 local function CopyDefaults(src, dst)
@@ -346,6 +354,7 @@ function ns.RefreshSlot(i)
     ns.UpdateBuff(i)
     if ns.UpdateBar then ns.UpdateBar(i) end
     if ns.PollGroup then ns.PollGroup() end
+    if ns.UpdateAlerts then ns.UpdateAlerts() end
 end
 
 function ns.RefreshAll()
@@ -422,6 +431,7 @@ function ns.SetTestMode(on)
     end
     if ns.UpdateVisibility then ns.UpdateVisibility() end
     if ns.UpdateGroupDots then ns.UpdateGroupDots() end
+    if ns.UpdateAlerts then ns.UpdateAlerts() end
 end
 
 ---------------------------------------------------------------------------
@@ -451,6 +461,7 @@ function handlers.PLAYER_LOGIN()
     ResolveData()
     ns.CreateBars()
     ns.CreateGroupDots()
+    ns.CreateAlerts()
     ns.CreateOptions()
 
     if ns.isShaman then
@@ -498,7 +509,7 @@ end)
 events:RegisterEvent("PLAYER_LOGIN")
 
 ---------------------------------------------------------------------------
--- /ts debug
+-- /tsync debug
 ---------------------------------------------------------------------------
 local function fmt(v)
     if issecret(v) then return "|cffff8000<secret>|r" end
@@ -530,6 +541,11 @@ function ns.Debug()
                 end
             end
         end
+    end
+    if ns.AlertState then
+        local around, boss, dungeon, npc = ns.AlertState()
+        p(("alerts: around=%d boss=%d dungeon=%d (1 fear, 2 poison, 4 disease) target npc=%s"):format(
+            around, boss, dungeon, tostring(npc)))
     end
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
         local list = {}

@@ -1,3 +1,12 @@
+0.3.0
+- Totem alerts: an icon next to the bars for Tremor, Poison Cleansing or Disease
+  Cleansing Totem when a mob around you (target, focus, mouseover, enemy nameplates)
+  fears / charms / sleeps, poisons or causes diseases, before the pull and for mobs
+  joining mid-fight; gone once the totem is down. Dungeon reminder and boss-fight alerts
+  where the game hides mob identity. Mob list built from the cmangos Classic database,
+  plus mobs learned from poisons and diseases that land on your party
+- Slash command is now /tsync (or /totemsync): /ts clashed with other addons
+
 0.2.0
 - Party/raid frame dots: one coloured dot per element on Blizzard and HealKit party and
   raid frames for members who have your totems' buffs. The game draws them (aura
@@ -37,4 +46,4 @@
 - Works with Forever's combat restrictions: knows which totem you dropped from your
   own casts, sees buffs you lose in combat, and can estimate range from where you
   dropped the totem in the open world
-- /ts test shows sample bars on any character; /ts debug prints what the game reports
+- /tsync test shows sample bars on any character; /tsync debug prints what the game reports

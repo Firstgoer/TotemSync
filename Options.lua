@@ -1,4 +1,4 @@
--- TotemSync: settings panel (Options > AddOns > TotemSync) and /ts
+-- TotemSync: settings panel (Options > AddOns > TotemSync) and /tsync
 local ADDON, ns = ...
 local L = ns.L
 
@@ -24,6 +24,7 @@ local function OnChanged()
     ns.UpdateVisibility()
     if ns.RefreshPlates then ns.RefreshPlates() end
     if ns.RebuildGroupDots then ns.RebuildGroupDots() end
+    if ns.UpdateAlerts then ns.ApplyAlertLayout() ns.UpdateAlerts() end
 end
 ns.OnSettingsChanged = OnChanged
 
@@ -127,6 +128,26 @@ local function BuildPanel()
     Slider("dotSize", L["Dot size"], 3, 16, 1)
     Slider("dotInset", L["Dot inset"], 0, 20, 1, L["Distance from the frame's edge."])
 
+    Header(L["Totem alerts"])
+    Checkbox("alerts", L["Warn before you need a totem"],
+        L["An icon next to the bars when a mob around you (target, focus, mouseover, enemy nameplates) casts fear, charm or sleep, a poison or a disease, until the totem that answers it is down."])
+    local function SpellLabel(id, fallback)
+        local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)
+        if type(name) == "string" and not (issecretvalue and issecretvalue(name)) then return name end
+        return fallback
+    end
+    Checkbox("alertFear", SpellLabel(8143, L["Tremor Totem"]), L["Mobs that fear, charm or put to sleep."])
+    Checkbox("alertPoison", SpellLabel(8166, L["Poison Cleansing Totem"]), L["Mobs that poison."])
+    Checkbox("alertDisease", SpellLabel(8170, L["Disease Cleansing Totem"]), L["Mobs that cause diseases."])
+    Checkbox("alertDungeon", L["Dungeon reminder"],
+        L["Inside dungeons and raids the game hides which mob is which: show a dim reminder out of combat for what the dungeon's mobs cast, and a full alert when a boss fight that needs it starts."])
+    Checkbox("alertSound", L["Sound"], L["Play a sound when a new alert appears."])
+    Dropdown("alertPosition", L["Alert position"], {
+        { "ABOVE", L["Above the bars"] }, { "BELOW", L["Below the bars"] },
+        { "LEFT", L["Left of the bars"] }, { "RIGHT", L["Right of the bars"] },
+    })
+    Slider("alertSize", L["Alert icon size"], 12, 64, 1)
+
     Settings.RegisterAddOnCategory(category)
     ns.settingsCategory = category
 end
@@ -139,11 +160,11 @@ function ns.CreateOptions()
     if not (Settings and Settings.RegisterVerticalLayoutCategory) then return end
     local ok, err = pcall(BuildPanel)
     if not ok then
-        Print(L["settings panel unavailable (%s); use /ts help"]:format(tostring(err)))
+        Print(L["settings panel unavailable (%s); use /tsync help"]:format(tostring(err)))
     end
 end
 
-local HELP = "/ts - options | lock | unlock | reset | test | order 2134 | debug"
+local HELP = "/tsync - options | lock | unlock | reset | test | order 2134 | debug"
 
 local function OpenPanel()
     if ns.settingsCategory and Settings.OpenToCategory then
@@ -153,8 +174,8 @@ local function OpenPanel()
     end
 end
 
-SLASH_TOTEMSYNC1 = "/ts"
-SLASH_TOTEMSYNC2 = "/totemsync"
+SLASH_TOTEMSYNC1 = "/totemsync"
+SLASH_TOTEMSYNC2 = "/tsync"
 SlashCmdList.TOTEMSYNC = function(msg)
     local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     local db = ns.db
@@ -163,7 +184,7 @@ SlashCmdList.TOTEMSYNC = function(msg)
     elseif cmd == "unlock" or cmd == "move" then
         db.locked = false
         OnChanged()
-        Print(L["unlocked: drag the bars, then /ts lock"])
+        Print(L["unlocked: drag the bars, then /tsync lock"])
     elseif cmd == "lock" then
         db.locked = true
         OnChanged()

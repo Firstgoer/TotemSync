@@ -160,7 +160,7 @@ local function BuildContainer(h)
 end
 
 ---------------------------------------------------------------------------
--- our own dots (your frame, and the /ts test preview)
+-- our own dots (your frame, and the /tsync test preview)
 ---------------------------------------------------------------------------
 local function LayoutOwnDots(h)
     local db = ns.db

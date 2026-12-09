@@ -12,7 +12,7 @@
 --   range      yards for the estimate (default 20)
 --
 -- Tick periods and aura ids follow the original game; check them in-game with
--- /ts debug and report anything that is off.
+-- /tsync debug and report anything that is off.
 local _, ns = ...
 
 local FIRE, EARTH, WATER, AIR = 1, 2, 3, 4
