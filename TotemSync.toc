@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: TotemSync
+## Notes: Four small totem bars: lit while your totem's buff is on you, dimmed when it is not, with a tick spark for pulsing totems.
+## Version: @project-version@
+## Category: Combat
+## IconTexture: Interface/Icons/Spell_Nature_StoneSkinTotem
+## Author: Firstgoer / Claude
+## DefaultState: enabled
+## SavedVariables: TotemSyncDB
+## X-Repository: https://github.com/Firstgoer/TotemSync
+
+Data.lua
+Core.lua
+Bars.lua
+Nameplates.lua
+Options.lua

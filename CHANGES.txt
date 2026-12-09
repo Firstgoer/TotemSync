@@ -1,0 +1,15 @@
+0.1.0 - first alpha (WoW: Forever, Interface 16001)
+- Four small totem bars (15x3 by default; width, height, spacing, scale, order and
+  row/column are configurable in Options > AddOns > TotemSync)
+- A bar is lit while its totem is down and its buff is on you, and dimmed with a red
+  outline (or solid red) while the totem is down but the buff is not
+- Bars drain with the totem's time left, using the game's own timer so it keeps
+  working in combat
+- Tick spark on the bars of pulsing totems (Healing Stream, Mana Spring, Magma,
+  Tremor, Earthbind, Cleansing, Windfury, Mana Tide) with a flash on each pulse
+- Tick bar above your pulsing totems' nameplates (open world, friendly totem
+  nameplates on)
+- Works with Forever's combat restrictions: knows which totem you dropped from your
+  own casts, sees buffs you lose in combat, and can estimate range from where you
+  dropped the totem in the open world
+- /ts test shows sample bars on any character; /ts debug prints what the game reports

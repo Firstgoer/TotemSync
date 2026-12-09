@@ -1,0 +1,13 @@
+package-as: TotemSync
+
+enable-nolib-creation: no
+
+manual-changelog:
+  filename: CHANGES.txt
+  markup-type: plain
+
+ignore:
+  - README.md
+  - .github
+  - .gitignore
+  - .luacheckrc
