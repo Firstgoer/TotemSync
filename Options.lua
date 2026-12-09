@@ -13,11 +13,21 @@ local function OrderLabel(order)
     return table.concat(names, ", ")
 end
 
+local POSITIONS = {
+    { "TOPLEFT", "Top left" }, { "TOP", "Top" }, { "TOPRIGHT", "Top right" }, { "RIGHT", "Right" },
+    { "BOTTOMRIGHT", "Bottom right" }, { "BOTTOM", "Bottom" }, { "BOTTOMLEFT", "Bottom left" }, { "LEFT", "Left" },
+}
+
 local function OnChanged()
     ns.ApplyLayout()
     ns.UpdateAllBars()
     ns.UpdateVisibility()
     if ns.RefreshPlates then ns.RefreshPlates() end
+    if ns.ResetGroupSlot then
+        for i = 1, ns.NUM_SLOTS do ns.ResetGroupSlot(i) end
+        ns.PollGroup()
+        ns.UpdateGroupDots()
+    end
 end
 ns.OnSettingsChanged = OnChanged
 
@@ -109,6 +119,17 @@ local function BuildPanel()
     Slider("plateWidth", L["Nameplate bar width"], 16, 160, 1)
     Slider("plateHeight", L["Nameplate bar height"], 2, 20, 1)
     Slider("plateOffset", L["Nameplate bar offset"], -40, 40, 1)
+
+    Header(L["Group frames"])
+    Checkbox("groupDots", L["Totem buff dots on party/raid frames"],
+        L["A small coloured dot per element on the party and raid frames of everyone who has your totems' buffs. In combat this is estimated in the open world, otherwise kept from the last check."])
+    Checkbox("groupOwnOnly", L["Only buffs from my totems"],
+        L["Ignore the same buffs coming from other shamans' totems."])
+    local positions = {}
+    for _, p in ipairs(POSITIONS) do positions[#positions + 1] = { p[1], L[p[2]] } end
+    Dropdown("dotPosition", L["Dot position"], positions, L["Where the dots sit on each frame."])
+    Slider("dotSize", L["Dot size"], 3, 16, 1)
+    Slider("dotInset", L["Dot inset"], 0, 20, 1, L["Distance from the frame's edge."])
 
     Settings.RegisterAddOnCategory(category)
     ns.settingsCategory = category

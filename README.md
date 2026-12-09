@@ -15,6 +15,12 @@ Magma, Tremor, Earthbind, Cleansing, Windfury, Mana Tide) get a **tick spark** t
 along the bar and flashes on each pulse, and a matching tick bar above the totem's
 **nameplate**.
 
+## Party and raid frames
+Small coloured dots on Blizzard's party and raid frames show which members have your
+totems' buffs, one per element. Position (corners, edges), size and inset are in the
+options; by default only buffs from your own totems count. Totem buffs reach your own
+party only, so in a raid just your subgroup can get dots.
+
 ## Commands
 - `/ts` — options (also in Options › AddOns › TotemSync)
 - `/ts unlock` / `/ts lock` — move the bars
@@ -34,6 +40,8 @@ totem and aura data from addons ("secret values"). TotemSync works around that:
 - Totems placed by *Call of the Elements* in combat are shown as up, but their buff and
   ticks are only known once combat ends.
 - Tick sparks are timed from the moment the totem went down.
+- Party/raid dots read members' buffs out of combat; in combat a lost buff is seen and
+  the rest is estimated from distance in the open world, otherwise the last state stays.
 - Nameplate sparks need friendly nameplates with totems shown, and work in the open world
   only: the game locks friendly nameplates away from addons in dungeons and raids.
 

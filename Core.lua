@@ -64,6 +64,11 @@ ns.defaults = {
     plateOffset = 2,
     noBuffStyle = "dim",     -- "dim" or "red"
     rangeEstimate = true,
+    groupDots = true,
+    groupOwnOnly = true,
+    dotPosition = "TOPRIGHT",
+    dotSize = 6,
+    dotInset = 2,
 }
 
 local function CopyDefaults(src, dst)
@@ -175,29 +180,60 @@ local function AurasSecret(e)
     return InCombatLockdown() and true or false
 end
 
+-- was this aura put there by you (your totem counts as yours)?
+-- nil when the game won't say
+local function IsOwnAura(aura)
+    local mine = aura.isFromPlayerOrPlayerPet
+    if not issecret(mine) and mine ~= nil then
+        if mine then return true end
+    end
+    local src = aura.sourceUnit
+    if not issecret(src) and type(src) == "string" then
+        local same = Call(UnitIsUnit, src, "player")
+        if not issecret(same) and same ~= nil then return same and true or false end
+        local owner = Call(UnitIsOwnerOrControllerOfUnit, "player", src)
+        if not issecret(owner) and owner ~= nil then return owner and true or false end
+    end
+    if not issecret(mine) and mine ~= nil then return false end
+end
+ns.IsOwnAura = IsOwnAura
+
 -- returns readable, present, auraInstanceID
-local function QueryAura(e)
+-- ownOnly: only count the buff when it comes from your own totem
+local function QueryAura(e, unit, ownOnly)
+    unit = unit or "player"
     if AurasSecret(e) then return false end
     local ok, aura
     if C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
-        ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, "player", e.buffName, "HELPFUL")
-    elseif C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
+        ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, unit, e.buffName, "HELPFUL")
+    elseif unit == "player" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
         ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, e.buff)
     end
     if not ok or issecret(aura) then return false end
     if type(aura) == "table" then
+        if ownOnly and IsOwnAura(aura) ~= true then return true, false end
         local id = aura.auraInstanceID
         if issecret(id) then id = nil end
         return true, true, id
     end
     return true, false
 end
+ns.QueryAura = QueryAura
 
 -- nil when we can't tell, otherwise true/false
 local function EstimateRange(s, e)
     if not ns.db.rangeEstimate or not s.x then return end
     local x, y, map = ns.PlayerPosition()
     if not x or map ~= s.map then return end
+    local dx, dy, r = x - s.x, y - s.y, e.range or 20
+    return dx * dx + dy * dy <= r * r
+end
+
+-- the same estimate for a group member
+function ns.EstimateUnitRange(unit, s, e)
+    if not ns.db.rangeEstimate or not s.x then return end
+    local y, x, _, map = Call(UnitPosition, unit)
+    if issecret(y) or issecret(x) or issecret(map) or not y or not x or map ~= s.map then return end
     local dx, dy, r = x - s.x, y - s.y, e.range or 20
     return dx * dx + dy * dy <= r * r
 end
@@ -303,11 +339,13 @@ function ns.RefreshSlot(i)
     if s.active ~= wasActive or s.entry ~= oldEntry or s.start ~= oldStart then
         s.buff, s.auraInstance = nil, nil
         if ns.ReleaseSlotPlates then ns.ReleaseSlotPlates(i) end
+        if ns.ResetGroupSlot then ns.ResetGroupSlot(i) end
         if s.active and s.entry and s.entry.tick and ns.ScanPlates then ns.ScanPlates() end
     end
 
     ns.UpdateBuff(i)
     if ns.UpdateBar then ns.UpdateBar(i) end
+    if ns.PollGroup then ns.PollGroup() end
 end
 
 function ns.RefreshAll()
@@ -345,8 +383,11 @@ local function OnUnitAura(info)
 end
 
 -- buffs and range are polled a few times a second, and redrawn on change
+local pollCount = 0
 local function Poll()
     if ns.testMode or not ns.isShaman then return end
+    pollCount = pollCount + 1
+    if pollCount % 2 == 0 and ns.PollGroup then ns.PollGroup() end
     for i = 1, ns.NUM_SLOTS do
         local s = slots[i]
         if s.active then
@@ -380,6 +421,7 @@ function ns.SetTestMode(on)
         ns.RefreshAll()
     end
     if ns.UpdateVisibility then ns.UpdateVisibility() end
+    if ns.UpdateGroupDots then ns.UpdateGroupDots() end
 end
 
 ---------------------------------------------------------------------------
@@ -408,6 +450,7 @@ function handlers.PLAYER_LOGIN()
 
     ResolveData()
     ns.CreateBars()
+    ns.CreateGroupDots()
     ns.CreateOptions()
 
     if ns.isShaman then
@@ -477,6 +520,15 @@ function ns.Debug()
             p(("   tracked: %s tick=%s buff=%s state=%s aura=%s pos=%s"):format(
                 e and e.name or "?", e and tostring(e.tick) or "-", e and tostring(e.buffName) or "-",
                 tostring(s.buff), tostring(s.auraInstance), s.x and "yes" or "no"))
+            if e and e.buffName and C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
+                local aura = Call(C_UnitAuras.GetAuraDataBySpellName, "player", e.buffName, "HELPFUL")
+                if issecret(aura) then
+                    p("   your buff: <secret>")
+                elseif type(aura) == "table" then
+                    p(("   your buff: fromYou=%s source=%s own=%s"):format(fmt(aura.isFromPlayerOrPlayerPet),
+                        fmt(aura.sourceUnit), tostring(IsOwnAura(aura))))
+                end
+            end
         end
     end
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then

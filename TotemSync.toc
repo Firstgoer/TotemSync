@@ -15,4 +15,5 @@ Data.lua
 Core.lua
 Bars.lua
 Nameplates.lua
+Group.lua
 Options.lua
