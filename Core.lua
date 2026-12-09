@@ -543,9 +543,9 @@ function ns.Debug()
         end
     end
     if ns.AlertState then
-        local around, boss, dungeon, npc = ns.AlertState()
-        p(("alerts: around=%d boss=%d dungeon=%d (1 fear, 2 poison, 4 disease) target npc=%s"):format(
-            around, boss, dungeon, tostring(npc)))
+        local around, boss, dungeon, npc, plates, readable = ns.AlertState()
+        p(("alerts: around=%d boss=%d dungeon=%d (1 fear, 2 poison, 4 disease) target npc=%s nameplates=%d readable=%d"):format(
+            around, boss, dungeon, tostring(npc), plates, readable))
     end
     if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
         local list = {}

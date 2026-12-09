@@ -14,7 +14,7 @@
 local _, ns = ...
 
 local IsSecret, Call = ns.IsSecret, ns.Call
-local ipairs, type, tonumber, strsplit = ipairs, type, tonumber, strsplit
+local pairs, ipairs, type, tonumber, strsplit = pairs, ipairs, type, tonumber, strsplit
 
 local FEAR, POISON, DISEASE = 1, 2, 4
 ns.THREAT_FEAR, ns.THREAT_POISON, ns.THREAT_DISEASE = FEAR, POISON, DISEASE
@@ -56,20 +56,30 @@ local function ThreatOf(unit)
     return bit.bor(ns.MOB_THREATS[id] or 0, ns.db.learnedMobs[id] or 0)
 end
 
+-- nameplate unit tokens, from the game's own nameplate events (the plate frames' fields
+-- differ between clients)
+local plateUnits = {}
+local plateStats = { units = 0, readable = 0 }
+
+local function RescanPlateTokens()
+    for i = 1, 40 do
+        local unit = "nameplate" .. i
+        if Plain(Call(UnitExists, unit)) == true then plateUnits[unit] = true else plateUnits[unit] = nil end
+    end
+end
+
 local function Scan()
     local f = 0
     for _, unit in ipairs({ "target", "focus", "mouseover" }) do
         f = bit.bor(f, ThreatOf(unit))
     end
-    if C_NamePlate and C_NamePlate.GetNamePlates then
-        local plates = Call(C_NamePlate.GetNamePlates)
-        if type(plates) == "table" and not IsSecret(plates) then
-            for _, plate in ipairs(plates) do
-                local unit = plate.namePlateUnitToken
-                if unit and not IsSecret(unit) then f = bit.bor(f, ThreatOf(unit)) end
-            end
-        end
+    local units, readable = 0, 0
+    for unit in pairs(plateUnits) do
+        units = units + 1
+        if NpcId(unit) then readable = readable + 1 end
+        f = bit.bor(f, ThreatOf(unit))
     end
+    plateStats.units, plateStats.readable = units, readable
     seen = f
 end
 
@@ -239,7 +249,7 @@ end
 -- for /tsync debug: threats around you, of the boss fight, of the dungeon, and the target's npc id
 function ns.AlertState()
     Scan()
-    return seen, bossFlags, DungeonFlags(), NpcId("target")
+    return seen, bossFlags, DungeonFlags(), NpcId("target"), plateStats.units, plateStats.readable
 end
 
 ---------------------------------------------------------------------------
@@ -247,7 +257,13 @@ end
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event, a1, a2)
-    if event == "ENCOUNTER_START" then
+    if event == "NAME_PLATE_UNIT_ADDED" then
+        if type(a1) == "string" and not IsSecret(a1) then plateUnits[a1] = true end
+    elseif event == "NAME_PLATE_UNIT_REMOVED" then
+        if type(a1) == "string" and not IsSecret(a1) then plateUnits[a1] = nil end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        RescanPlateTokens()
+    elseif event == "ENCOUNTER_START" then
         local name = Plain(a2)
         bossFlags = (name and ns.BOSS_THREATS[name]) or 0
     elseif event == "ENCOUNTER_END" then
@@ -269,6 +285,7 @@ function ns.CreateAlerts()
     icons = {}
     for _, alert in ipairs(ALERTS) do icons[#icons + 1] = CreateIcon(alert) end
     ns.ApplyAlertLayout()
+    RescanPlateTokens()
     for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "UPDATE_MOUSEOVER_UNIT",
         "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
         "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "ENCOUNTER_START", "ENCOUNTER_END", "UNIT_AURA" }) do
