@@ -3,8 +3,9 @@
   Cleansing Totem when a mob around you (target, focus, mouseover, enemy nameplates)
   fears / charms / sleeps, poisons or causes diseases, before the pull and for mobs
   joining mid-fight; gone once the totem is down. Dungeon reminder and boss-fight alerts
-  where the game hides mob identity. Mob list built from the cmangos Classic database,
-  plus mobs learned from poisons and diseases that land on your party
+  where the game hides mob identity. Mob list (~790 mobs) checked against WoW: Forever's
+  own NPC abilities on Wowhead and the Forever client's spell data, plus mobs learned from
+  poisons and diseases that land on your party
 - Slash command is now /tsync (or /totemsync): /ts clashed with other addons
 
 0.2.0

@@ -9,7 +9,7 @@
 -- the addon falls back on what it can know: the dungeon itself (a dim reminder out of
 -- combat) and boss fights (at the pull, by the boss's name).
 --
--- Mob list: Mobs.lua (built from the cmangos Classic database), plus mobs you meet whose
+-- Mob list: Mobs.lua (Wowhead Forever NPC abilities, see tools/README_mobs.md), plus mobs you meet whose
 -- poison or disease lands on your party out of combat (learned and saved).
 local _, ns = ...
 

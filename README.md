@@ -30,9 +30,11 @@ fears / charms / sleeps, poisons or causes diseases is around you (your target, 
 mouseover or any enemy nameplate). Mobs joining mid-fight count too. The icon goes away
 once the totem is down.
 
-- The mob list (`Mobs.lua`) is built from the open cmangos Classic database
-  (`tools/build_mobs.py`); mobs whose poison or disease lands on your party out of
-  combat are learned and saved.
+- The mob list (`Mobs.lua`, about 790 mobs) follows WoW: Forever: which mob uses which
+  ability comes from Wowhead's Forever NPC data (as scanned by ForeverNPCAbilities), what
+  each spell does from the Forever client's spell data, with the cmangos Classic database
+  for dungeons, bosses and mobs the scan lacks (`tools/README_mobs.md`). Mobs whose poison
+  or disease lands on your party out of combat are learned and saved.
 - Inside dungeons and raids WoW: Forever hides which mob is which, so there you get a
   dim reminder out of combat for what that dungeon's mobs cast, and a full alert at the
   start of a boss fight that needs it.
@@ -66,4 +68,5 @@ totem down and open an issue.
 
 ## Credits
 By Firstgoer, co-authored with Claude. Totem buff spell IDs for Forever from
-ShamanPower's measurements. MIT licensed.
+ShamanPower's measurements. Mob abilities from Wowhead Forever via ForeverNPCAbilities'
+scan; dungeon and boss data from cmangos. MIT licensed.
