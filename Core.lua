@@ -46,9 +46,9 @@ local GetSpellName = C_Spell and C_Spell.GetSpellName or GetSpellInfo
 -- saved settings
 ---------------------------------------------------------------------------
 ns.defaults = {
-    width = 15,
-    height = 3,
-    spacing = 2,
+    width = 40,
+    height = 6,
+    spacing = 5,
     scale = 1,
     vertical = false,
     locked = true,

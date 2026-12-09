@@ -2,7 +2,7 @@
 
 A tiny totem tracker for **World of Warcraft: Forever** (interface 16001).
 
-Four small bars, one per element (15×3 px by default):
+Four small bars, one per element (40×6 px by default):
 
 | Bar | Meaning |
 | --- | --- |
