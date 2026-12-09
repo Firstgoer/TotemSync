@@ -1,3 +1,21 @@
+0.2.0
+- Party/raid frame dots: one coloured dot per element on Blizzard and HealKit party and
+  raid frames for members who have your totems' buffs. The game draws them (aura
+  containers), so they stay exact in combat and instances. Position (corners, edges),
+  size and inset configurable; only buffs from your own totems by default
+- Healing Stream, Mana Spring, Mana Tide, Windfury, Grounding, Flametongue and Totem of
+  Wrath tracked as real buffs, with every rank's spell ID (Forever measurements from
+  ShamanPower)
+- "Totem up, no buff" styles: Shadowed and Grayscale, next to Dim and Solid red
+- Move the bars from the settings (Lock position, Reset position), sections for
+  Position / Bars / Nameplates / Group frames
+- Settings and messages translated: ruRU, deDE, frFR, esES/esMX, ptBR, zhCN, zhTW, koKR
+- Nameplate tick bar spans the full nameplate width (option), default height 6
+- Forever look: soft element glow, recessed track, bevelled fill
+- Default bar size 40x6 with spacing 5
+- Fixed: a removed totem's bar kept its progress
+- Fixed: squares instead of separators in the Bar order list
+
 0.1.0 - first alpha (WoW: Forever, Interface 16001)
 - Four small totem bars (40x6 by default; width, height, spacing, scale, order and
   row/column are configurable in Options > AddOns > TotemSync)
