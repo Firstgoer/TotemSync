@@ -1,3 +1,12 @@
+0.3.1
+- Performance: the alert scan reads one value per nameplate and caches each mob's
+  threat, runs once per burst of nameplate events instead of once per event, and stops
+  entirely while alerts are off; learning listens to your party's auras only
+- Performance: party/raid dots redraw only when your buff state changes, with one
+  "is this you" check per frame instead of per dot; bars skip their per-frame work
+  while no totem is down
+- Spell names and known spells cached; alert icons redrawn only when they change
+
 0.3.0
 - Totem alerts: an icon next to the bars for Tremor, Poison Cleansing or Disease
   Cleansing Totem when a mob around you (target, focus, mouseover, enemy nameplates)

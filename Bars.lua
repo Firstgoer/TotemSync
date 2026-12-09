@@ -332,6 +332,9 @@ function ns.UpdateAllBars()
 end
 
 function ns.OnUpdate()
+    -- nothing to animate without a totem down
+    local s1, s2, s3, s4 = ns.slots[1], ns.slots[2], ns.slots[3], ns.slots[4]
+    if not (s1.active or s2.active or s3.active or s4.active) then return end
     local now = GetTime()
     local db = ns.db
     for i = 1, ns.NUM_SLOTS do

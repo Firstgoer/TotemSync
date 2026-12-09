@@ -24,7 +24,7 @@ local function OnChanged()
     ns.UpdateVisibility()
     if ns.RefreshPlates then ns.RefreshPlates() end
     if ns.RebuildGroupDots then ns.RebuildGroupDots() end
-    if ns.UpdateAlerts then ns.ApplyAlertLayout() ns.UpdateAlerts() end
+    if ns.UpdateAlerts then ns.ApplyAlertLayout() ns.UpdateAlerts(true) end
 end
 ns.OnSettingsChanged = OnChanged
 

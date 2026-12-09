@@ -189,19 +189,38 @@ local function CreateHolder(frame)
     return h
 end
 
-local function OwnDotShown(unit, slot)
-    local s = ns.slots[slot]
-    if not s.active then return false end
-    if ns.testMode then return s.buff ~= "no" end
-    return unit ~= nil and IsPlayerUnit(unit) and s.buff == "yes" and s.entry and s.entry.buffIds ~= nil
+-- which of your own dots are lit right now, worked out once per redraw
+local ownLit = {}
+local function ComputeOwnLit()
+    for slot = 1, ns.NUM_SLOTS do
+        local s = ns.slots[slot]
+        if not s.active then
+            ownLit[slot] = false
+        elseif ns.testMode then
+            ownLit[slot] = s.buff ~= "no"
+        else
+            ownLit[slot] = s.buff == "yes" and s.entry ~= nil and s.entry.buffIds ~= nil
+        end
+    end
 end
 
 function ns.UpdateGroupDots()
     local on = ns.db.groupDots
+    ComputeOwnLit()
     for frame, h in pairs(holders) do
-        local unit = UnitOf(frame)
+        -- our dots only ever show on your frame (or everywhere in test mode)
+        local mine = false
+        if on then
+            if ns.testMode then
+                mine = true
+            else
+                local unit = UnitOf(frame)
+                mine = unit ~= nil and IsPlayerUnit(unit)
+            end
+        end
         for slot, d in ipairs(h.dots) do
-            d:SetShown(on and OwnDotShown(unit, slot) or false)
+            local show = mine and ownLit[slot] or false
+            if d:IsShown() ~= show then d:SetShown(show) end
         end
     end
 end
@@ -230,12 +249,15 @@ local function Retarget(frame)
     if h.container then pcall(h.container.SetUnit, h.container, EngineUnit(frame)) end
 end
 
+local FRAME_NAMES = {}
+for i = 1, 5 do FRAME_NAMES[#FRAME_NAMES + 1] = "CompactPartyFrameMember" .. i end
+for i = 1, 40 do FRAME_NAMES[#FRAME_NAMES + 1] = "CompactRaidFrame" .. i end
+for g = 1, 8 do
+    for m = 1, 5 do FRAME_NAMES[#FRAME_NAMES + 1] = "CompactRaidGroup" .. g .. "Member" .. m end
+end
+
 local function ScanFrames()
-    for i = 1, 5 do Track(_G["CompactPartyFrameMember" .. i]) end
-    for i = 1, 40 do Track(_G["CompactRaidFrame" .. i]) end
-    for g = 1, 8 do
-        for m = 1, 5 do Track(_G["CompactRaidGroup" .. g .. "Member" .. m]) end
-    end
+    for i = 1, #FRAME_NAMES do Track(_G[FRAME_NAMES[i]]) end
     local hk = _G.HealKit
     if type(hk) == "table" and type(hk.cells) == "table" then
         for _, cell in ipairs(hk.cells) do Track(cell) end

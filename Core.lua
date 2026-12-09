@@ -392,19 +392,22 @@ local function OnUnitAura(info)
 end
 
 -- buffs and range are polled a few times a second, and redrawn on change
-local pollCount = 0
 local function Poll()
     if ns.testMode or not ns.isShaman then return end
-    pollCount = pollCount + 1
-    if pollCount % 2 == 0 and ns.PollGroup then ns.PollGroup() end
+    local changed = false
     for i = 1, ns.NUM_SLOTS do
         local s = slots[i]
         if s.active then
             local before = s.buff
             ns.UpdateBuff(i)
-            if s.buff ~= before and ns.UpdateBar then ns.UpdateBar(i) end
+            if s.buff ~= before then
+                changed = true
+                if ns.UpdateBar then ns.UpdateBar(i) end
+            end
         end
     end
+    -- your own frame's dots follow your buff state: redraw only when it moved
+    if changed and ns.UpdateGroupDots then ns.UpdateGroupDots() end
 end
 
 ---------------------------------------------------------------------------
