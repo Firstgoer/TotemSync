@@ -7,8 +7,10 @@
   working in combat
 - Tick spark on the bars of pulsing totems (Healing Stream, Mana Spring, Magma,
   Tremor, Earthbind, Cleansing, Windfury, Mana Tide) with a flash on each pulse
-- Tick bar above your pulsing totems' nameplates (open world, friendly totem
-  nameplates on)
+- Tick bar across the full width of your pulsing totems' nameplates (open world,
+  friendly totem nameplates on)
+- Forever look: soft element-coloured glow while the buff is on you, recessed dark
+  track, bevelled fill with a light top edge
 - Works with Forever's combat restrictions: knows which totem you dropped from your
   own casts, sees buffs you lose in combat, and can estimate range from where you
   dropped the totem in the open world

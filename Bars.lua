@@ -37,6 +37,105 @@ local function ParseOrder(str)
 end
 ns.ParseOrder = ParseOrder
 
+---------------------------------------------------------------------------
+-- shared skin (bars and nameplate tick bars): modern Forever look
+--   soft outer glow, 1px dark border, recessed dark track with an inner shadow,
+--   and a bevelled fill (light top edge, darker bottom)
+---------------------------------------------------------------------------
+local function Gradient(tex, orientation, r1, g1, b1, a1, r2, g2, b2, a2)
+    if CreateColor and tex.SetGradient then
+        tex:SetGradient(orientation, CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2))
+    else
+        tex:SetColorTexture(r2, g2, b2, (a1 + a2) / 2)
+    end
+end
+
+local GLOW_SIZE = 4
+
+-- four strips fading outwards from the border
+local function CreateGlow(frame)
+    local glow = {}
+    local function strip(p1, rp1, x1, y1, p2, rp2, x2, y2)
+        local t = Crisp(frame:CreateTexture(nil, "BACKGROUND", nil, -8))
+        t:SetTexture(WHITE)
+        t:SetBlendMode("ADD")
+        t:SetPoint(p1, frame, rp1, x1, y1)
+        t:SetPoint(p2, frame, rp2, x2, y2)
+        glow[#glow + 1] = t
+        return t
+    end
+    glow.top = strip("BOTTOMLEFT", "TOPLEFT", -1, 1, "TOPRIGHT", "TOPRIGHT", 1, 1 + GLOW_SIZE)
+    glow.bottom = strip("TOPLEFT", "BOTTOMLEFT", -1, -1, "BOTTOMRIGHT", "BOTTOMRIGHT", 1, -1 - GLOW_SIZE)
+    glow.left = strip("TOPRIGHT", "TOPLEFT", -1, 1, "BOTTOMLEFT", "BOTTOMLEFT", -1 - GLOW_SIZE, -1)
+    glow.right = strip("TOPLEFT", "TOPRIGHT", 1, 1, "BOTTOMRIGHT", "BOTTOMRIGHT", 1 + GLOW_SIZE, -1)
+    return glow
+end
+
+function ns.SetGlow(skin, r, g, b, a)
+    local glow = skin.glow
+    if not r then
+        for _, t in ipairs(glow) do t:Hide() end
+        return
+    end
+    -- min colour is bottom/left, max colour is top/right
+    Gradient(glow.top, "VERTICAL", r, g, b, a, r, g, b, 0)
+    Gradient(glow.bottom, "VERTICAL", r, g, b, 0, r, g, b, a)
+    Gradient(glow.left, "HORIZONTAL", r, g, b, 0, r, g, b, a)
+    Gradient(glow.right, "HORIZONTAL", r, g, b, a, r, g, b, 0)
+    for _, t in ipairs(glow) do t:Show() end
+end
+
+function ns.SetBorder(skin, r, g, b)
+    skin.border:SetColorTexture(r, g, b, 1)
+end
+
+-- frame is a StatusBar using WHITE as its texture
+function ns.CreateSkin(frame)
+    local skin = frame
+    skin.glow = CreateGlow(frame)
+
+    skin.border = Crisp(frame:CreateTexture(nil, "BACKGROUND", nil, -7))
+    skin.border:SetPoint("TOPLEFT", -1, 1)
+    skin.border:SetPoint("BOTTOMRIGHT", 1, -1)
+    skin.border:SetColorTexture(0, 0, 0, 1)
+
+    skin.bg = Crisp(frame:CreateTexture(nil, "BACKGROUND", nil, -6))
+    skin.bg:SetAllPoints()
+    skin.bg:SetTexture(WHITE)
+    Gradient(skin.bg, "VERTICAL", 0.09, 0.09, 0.11, 0.9, 0.03, 0.03, 0.04, 0.9)
+
+    -- inner shadow along the top of the track
+    skin.shadow = Crisp(frame:CreateTexture(nil, "BACKGROUND", nil, -5))
+    skin.shadow:SetTexture(WHITE)
+    skin.shadow:SetPoint("TOPLEFT")
+    skin.shadow:SetPoint("TOPRIGHT")
+    skin.shadow:SetHeight(1)
+    skin.shadow:SetColorTexture(0, 0, 0, 0.6)
+
+    -- bevel over the fill: follows the fill as it drains
+    local fill = frame:GetStatusBarTexture()
+    skin.bevel = Crisp(frame:CreateTexture(nil, "ARTWORK", nil, 2))
+    skin.bevel:SetTexture(WHITE)
+    skin.bevel:SetAllPoints(fill)
+    Gradient(skin.bevel, "VERTICAL", 0, 0, 0, 0.35, 1, 1, 1, 0.12)
+
+    skin.shine = Crisp(frame:CreateTexture(nil, "ARTWORK", nil, 3))
+    skin.shine:SetTexture(WHITE)
+    skin.shine:SetPoint("TOPLEFT", fill, "TOPLEFT")
+    skin.shine:SetPoint("TOPRIGHT", fill, "TOPRIGHT")
+    skin.shine:SetHeight(1)
+    skin.shine:SetColorTexture(1, 1, 1, 0.25)
+
+    ns.SetGlow(skin)
+    return skin
+end
+
+-- the shine line only reads well on bars taller than a few pixels
+function ns.SkinHeight(skin, h)
+    skin.shine:SetShown(h >= 5)
+    skin.shadow:SetShown(h >= 4)
+end
+
 local function CreateBar(slot)
     local bar = CreateFrame("StatusBar", nil, container)
     bar.slot = slot
@@ -44,21 +143,7 @@ local function CreateBar(slot)
     Crisp(bar:GetStatusBarTexture())
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(1)
-
-    -- soft halo while the totem's buff is on you
-    bar.glow = Crisp(bar:CreateTexture(nil, "BACKGROUND", nil, -8))
-    bar.glow:SetTexture(WHITE)
-    bar.glow:SetPoint("TOPLEFT", -3, 3)
-    bar.glow:SetPoint("BOTTOMRIGHT", 3, -3)
-    bar.glow:SetBlendMode("ADD")
-
-    bar.border = Crisp(bar:CreateTexture(nil, "BACKGROUND", nil, -7))
-    bar.border:SetPoint("TOPLEFT", -1, 1)
-    bar.border:SetPoint("BOTTOMRIGHT", 1, -1)
-
-    bar.bg = Crisp(bar:CreateTexture(nil, "BACKGROUND", nil, -6))
-    bar.bg:SetAllPoints()
-    bar.bg:SetColorTexture(0.06, 0.06, 0.07, 0.85)
+    ns.CreateSkin(bar)
 
     -- brief flash on each tick
     bar.flash = Crisp(bar:CreateTexture(nil, "OVERLAY", nil, 1))
@@ -132,7 +217,8 @@ function ns.ApplyLayout()
         else
             bar:SetPoint("TOPLEFT", prev, "TOPRIGHT", sp + 2, 0)
         end
-        bar.spark:SetSize(max(6, h * 2), h * 3 + 4)
+        bar.spark:SetSize(max(6, h * 1.5), h * 2 + 6)
+        ns.SkinHeight(bar, h)
         prev = bar
     end
 
@@ -179,8 +265,8 @@ function ns.UpdateBar(i)
     if not s.active then
         bar.manual = nil
         bar:SetStatusBarColor(c[1], c[2], c[3], 0)
-        bar.border:SetColorTexture(0, 0, 0, 1)
-        bar.glow:Hide()
+        ns.SetBorder(bar, 0, 0, 0)
+        ns.SetGlow(bar)
         bar.spark:Hide()
         bar.flash:SetAlpha(0)
         bar:SetAlpha(db.showEmpty and 0.6 or 0)
@@ -189,7 +275,7 @@ function ns.UpdateBar(i)
 
     bar:SetAlpha(1)
     if s.buff == "no" then
-        bar.glow:Hide()
+        ns.SetGlow(bar)
         if db.noBuffStyle == "red" then
             bar:SetStatusBarColor(NO_BUFF_BORDER[1], NO_BUFF_BORDER[2], NO_BUFF_BORDER[3], 1)
             bar.border:SetColorTexture(0, 0, 0, 1)
@@ -199,9 +285,8 @@ function ns.UpdateBar(i)
         end
     else
         bar:SetStatusBarColor(c[1], c[2], c[3], 1)
-        bar.border:SetColorTexture(0, 0, 0, 1)
-        bar.glow:SetVertexColor(c[1], c[2], c[3], 0.35)
-        bar.glow:Show()
+        ns.SetBorder(bar, 0, 0, 0)
+        ns.SetGlow(bar, c[1], c[2], c[3], 0.45)
     end
     bar.spark:SetVertexColor(1, 1, 1, 1)
     SetFill(bar, s)

@@ -67,7 +67,8 @@ local function BuildPanel()
     Checkbox("barSpark", "Tick spark on bars", "A spark runs along the bar of pulsing totems and resets on each pulse.")
     Checkbox("plateSpark", "Tick spark on nameplates",
         "A small tick bar above your pulsing totems. Needs friendly totem nameplates; open world only.")
-    Slider("plateWidth", "Nameplate bar width", 16, 120, 1)
+    Checkbox("plateFullWidth", "Nameplate bar: full width", "Span the whole nameplate. Turn off to use the width below.")
+    Slider("plateWidth", "Nameplate bar width", 16, 160, 1)
     Slider("plateHeight", "Nameplate bar height", 2, 12, 1)
     Slider("plateOffset", "Nameplate bar offset", -40, 40, 1)
 

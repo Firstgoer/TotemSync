@@ -38,20 +38,15 @@ end
 local function Acquire()
     local o = tremove(pool)
     if o then return o end
-    o = CreateFrame("Frame")
-    o.border = o:CreateTexture(nil, "BACKGROUND", nil, -7)
-    o.border:SetPoint("TOPLEFT", -1, 1)
-    o.border:SetPoint("BOTTOMRIGHT", 1, -1)
-    o.border:SetColorTexture(0, 0, 0, 1)
-    o.track = o:CreateTexture(nil, "BACKGROUND", nil, -6)
-    o.track:SetAllPoints()
-    o.track:SetColorTexture(0.06, 0.06, 0.07, 0.85)
-    o.fill = o:CreateTexture(nil, "ARTWORK")
-    o.fill:SetPoint("TOPLEFT")
-    o.fill:SetPoint("BOTTOMLEFT")
-    o.spark = o:CreateTexture(nil, "OVERLAY")
+    o = CreateFrame("StatusBar")
+    o:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    o:SetMinMaxValues(0, 1)
+    o:SetValue(0)
+    ns.CreateSkin(o)
+    o.spark = o:CreateTexture(nil, "OVERLAY", nil, 2)
     o.spark:SetTexture(SPARK)
     o.spark:SetBlendMode("ADD")
+    o.spark:SetPoint("CENTER", o:GetStatusBarTexture(), "RIGHT", 0, 0)
     return o
 end
 
@@ -71,14 +66,41 @@ local function Shown(region)
     return not IsSecret(shown) and shown and true or false
 end
 
-local function Anchor(plate)
+-- the health bar when the plate shows one, so the tick bar can span its width
+local function HealthBar(plate)
     local uf = plate.UnitFrame
-    if uf then
-        local hb = uf.HealthBarsContainer or uf.healthBar
-        if Shown(hb) then return hb end
-        if Shown(uf.name) then return uf.name end
+    if not uf then return end
+    local hb = uf.HealthBarsContainer or uf.healthBar
+    if Shown(hb) then return hb end
+end
+
+local function NameText(plate)
+    local uf = plate.UnitFrame
+    if uf and Shown(uf.name) then return uf.name end
+end
+
+local function PlainWidth(region)
+    local w = Call(region.GetWidth, region)
+    if not IsSecret(w) and type(w) == "number" and w > 0 then return w end
+end
+
+local function Place(o, plate)
+    local db = ns.db
+    local off = db.plateOffset
+    local hb = HealthBar(plate)
+    if db.plateFullWidth and hb then
+        o:SetPoint("BOTTOMLEFT", hb, "TOPLEFT", 1, off + 1)
+        o:SetPoint("BOTTOMRIGHT", hb, "TOPRIGHT", -1, off + 1)
+        o:SetHeight(db.plateHeight)
+        return
     end
-    return plate
+    local width = db.plateWidth
+    if db.plateFullWidth then width = PlainWidth(plate) and (PlainWidth(plate) - 2) or width end
+    o:SetSize(width, db.plateHeight)
+    local anchor = hb or NameText(plate) or plate
+    if not pcall(o.SetPoint, o, "BOTTOM", anchor, "TOP", 0, off + 1) then
+        o:SetPoint("BOTTOM", plate, "TOP", 0, off + 1)
+    end
 end
 
 local function Attach(unit, plate, slot, own)
@@ -89,13 +111,13 @@ local function Attach(unit, plate, slot, own)
     o:SetParent(plate)
     local level = Call(plate.GetFrameLevel, plate)
     if not IsSecret(level) and type(level) == "number" then o:SetFrameLevel(level + 10) end
-    o:SetSize(db.plateWidth, db.plateHeight)
     o:ClearAllPoints()
-    local ok = pcall(o.SetPoint, o, "BOTTOM", Anchor(plate), "TOP", 0, db.plateOffset)
-    if not ok then o:SetPoint("BOTTOM", plate, "TOP", 0, db.plateOffset) end
+    Place(o, plate)
     local c = ns.ELEMENT_COLORS[slot]
-    o.fill:SetColorTexture(c[1], c[2], c[3], 0.55)
-    o.spark:SetSize(max(6, db.plateHeight * 2), db.plateHeight * 3 + 4)
+    o:SetStatusBarColor(c[1], c[2], c[3], 0.85)
+    ns.SetGlow(o, c[1], c[2], c[3], 0.35)
+    ns.SkinHeight(o, db.plateHeight)
+    o.spark:SetSize(max(6, db.plateHeight * 1.5), db.plateHeight * 2 + 6)
     if IsSecret(own) then
         if not pcall(o.SetAlphaFromBoolean, o, own, 1, 0) then o:SetAlpha(1) end
     else
@@ -210,13 +232,10 @@ function ns.RefreshPlates()
 end
 
 function ns.UpdatePlateSparks(now)
-    local db = ns.db
     for _, o in pairs(byUnit) do
         local p = ns.TickProgress(ns.slots[o.slot], now)
         if p then
-            o.fill:SetWidth(max(0.001, p * db.plateWidth))
-            o.spark:ClearAllPoints()
-            o.spark:SetPoint("CENTER", o, "LEFT", p * db.plateWidth, 0)
+            o:SetValue(p)
             o:Show()
         else
             o:Hide()
