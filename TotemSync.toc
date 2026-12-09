@@ -7,6 +7,7 @@
 ## Author: Firstgoer / Claude
 ## DefaultState: enabled
 ## SavedVariables: TotemSyncDB
+## X-Curse-Project-ID: 1862517
 ## X-Repository: https://github.com/Firstgoer/TotemSync
 
 Data.lua
