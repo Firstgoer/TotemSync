@@ -100,7 +100,7 @@ function ns.CreateBars()
 
     container.label = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     container.label:SetPoint("BOTTOM", container, "TOP", 0, 6)
-    container.label:SetText("TotemSync — drag, then /ts lock")
+    container.label:SetText("TotemSync - drag, then /ts lock")
 
     for i = 1, ns.NUM_SLOTS do bars[i] = CreateBar(i) end
 

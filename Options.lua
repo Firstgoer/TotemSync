@@ -2,10 +2,10 @@
 local ADDON, ns = ...
 
 local ORDERS = {
-    { "2134", "Earth · Fire · Water · Air" },
-    { "1234", "Fire · Earth · Water · Air" },
-    { "1243", "Fire · Earth · Air · Water" },
-    { "2314", "Earth · Water · Fire · Air" },
+    { "2134", "Earth, Fire, Water, Air" },
+    { "1234", "Fire, Earth, Water, Air" },
+    { "1243", "Fire, Earth, Air, Water" },
+    { "2314", "Earth, Water, Fire, Air" },
 }
 
 local function OnChanged()
@@ -125,6 +125,6 @@ SlashCmdList.TOTEMSYNC = function(msg)
     elseif cmd == "debug" then
         ns.Debug()
     else
-        Print("/ts — options | lock | unlock | reset | test | order 2134 | debug")
+        Print("/ts - options | lock | unlock | reset | test | order 2134 | debug")
     end
 end
