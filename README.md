@@ -16,8 +16,9 @@ along the bar and flashes on each pulse, and a matching tick bar above the totem
 **nameplate**.
 
 ## Party and raid frames
-Small coloured dots on Blizzard's party and raid frames show which members have your
-totems' buffs, one per element. Position (corners, edges), size and inset are in the
+Small coloured dots on Blizzard's and HealKit's party and raid frames show which members
+have your totems' buffs, one per element. The game draws them itself (aura containers),
+so they stay exact in combat and in instances. Position (corners, edges), size and inset are in the
 options; by default only buffs from your own totems count. Totem buffs reach your own
 party only, so in a raid just your subgroup can get dots.
 
@@ -40,8 +41,8 @@ totem and aura data from addons ("secret values"). TotemSync works around that:
 - Totems placed by *Call of the Elements* in combat are shown as up, but their buff and
   ticks are only known once combat ends.
 - Tick sparks are timed from the moment the totem went down.
-- Party/raid dots read members' buffs out of combat; in combat a lost buff is seen and
-  the rest is estimated from distance in the open world, otherwise the last state stays.
+- Changing a dot setting in combat applies when the fight ends (the game only lets
+  addons build these displays out of combat).
 - Nameplate sparks need friendly nameplates with totems shown, and work in the open world
   only: the game locks friendly nameplates away from addons in dungeons and raids.
 
@@ -49,4 +50,5 @@ Tick periods and buff ids live in `Data.lua`. If one is off, run `/ts debug` wit
 totem down and open an issue.
 
 ## Credits
-By Firstgoer, co-authored with Claude. MIT licensed.
+By Firstgoer, co-authored with Claude. Totem buff spell IDs for Forever from
+ShamanPower's measurements. MIT licensed.

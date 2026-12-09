@@ -11,8 +11,11 @@
   friendly totem nameplates on)
 - Forever look: soft element-coloured glow while the buff is on you, recessed dark
   track, bevelled fill with a light top edge
-- Coloured dots on Blizzard party/raid frames for members who have your totems'
-  buffs (position, size and inset configurable; only your own totems by default)
+- Coloured dots on Blizzard and HealKit party/raid frames for members who have your
+  totems' buffs, drawn by the game's aura containers so they stay exact in combat
+  (position, size and inset configurable; only your own totems by default)
+- Healing Stream, Mana Spring, Mana Tide, Windfury and Grounding tracked as party
+  buffs, with every rank's spell ID (Forever data from ShamanPower)
 - Works with Forever's combat restrictions: knows which totem you dropped from your
   own casts, sees buffs you lose in combat, and can estimate range from where you
   dropped the totem in the open world

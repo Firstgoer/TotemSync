@@ -23,11 +23,7 @@ local function OnChanged()
     ns.UpdateAllBars()
     ns.UpdateVisibility()
     if ns.RefreshPlates then ns.RefreshPlates() end
-    if ns.ResetGroupSlot then
-        for i = 1, ns.NUM_SLOTS do ns.ResetGroupSlot(i) end
-        ns.PollGroup()
-        ns.UpdateGroupDots()
-    end
+    if ns.RebuildGroupDots then ns.RebuildGroupDots() end
 end
 ns.OnSettingsChanged = OnChanged
 
@@ -122,7 +118,7 @@ local function BuildPanel()
 
     Header(L["Group frames"])
     Checkbox("groupDots", L["Totem buff dots on party/raid frames"],
-        L["A small coloured dot per element on the party and raid frames of everyone who has your totems' buffs. In combat this is estimated in the open world, otherwise kept from the last check."])
+        L["A small coloured dot per element on the party and raid frames (Blizzard's and HealKit's) of everyone who has your totems' buffs. The game draws them, so they stay exact in combat."])
     Checkbox("groupOwnOnly", L["Only buffs from my totems"],
         L["Ignore the same buffs coming from other shamans' totems."])
     local positions = {}
