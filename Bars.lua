@@ -12,6 +12,7 @@ local DIRECTION = Enum and Enum.StatusBarTimerDirection and Enum.StatusBarTimerD
 
 local container
 local bars = {}
+local ClearTimer
 
 local function Crisp(tex)
     if tex.SetSnapToPixelGrid then
@@ -185,7 +186,7 @@ function ns.CreateBars()
 
     container.label = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     container.label:SetPoint("BOTTOM", container, "TOP", 0, 6)
-    container.label:SetText("TotemSync - drag, then /ts lock")
+    container.label:SetText(ns.L["TotemSync - drag to move"])
 
     for i = 1, ns.NUM_SLOTS do bars[i] = CreateBar(i) end
 
@@ -230,6 +231,8 @@ function ns.ApplyLayout()
     end
 
     local unlocked = not db.locked
+    -- above the settings window while it is being moved from there
+    container:SetFrameStrata(unlocked and "FULLSCREEN_DIALOG" or "MEDIUM")
     container:EnableMouse(unlocked)
     container.mover:SetShown(unlocked)
     container.label:SetShown(unlocked)
@@ -240,13 +243,25 @@ function ns.UpdateVisibility()
     container:SetShown(ns.isShaman or ns.testMode or not ns.db.locked)
 end
 
+-- stop the game-driven timer so the bar can be set by hand again
+local zeroDuration
+ClearTimer = function(bar)
+    if bar.ClearTimerDuration then
+        if pcall(bar.ClearTimerDuration, bar) then return end
+    end
+    if bar.SetTimerDuration and C_DurationUtil and C_DurationUtil.CreateDuration then
+        zeroDuration = zeroDuration or ns.Call(C_DurationUtil.CreateDuration)
+        if zeroDuration then pcall(bar.SetTimerDuration, bar, zeroDuration, INTERP, DIRECTION) end
+    end
+end
+
 local function SetFill(bar, s)
     local db = ns.db
     bar.manual = nil
     if db.durationFill and s.durObj and bar.SetTimerDuration then
         if pcall(bar.SetTimerDuration, bar, s.durObj, INTERP, DIRECTION) then return end
     end
-    if bar.ClearTimerDuration then pcall(bar.ClearTimerDuration, bar) end
+    ClearTimer(bar)
     if db.durationFill and s.start and s.duration and s.duration > 0 then
         bar.manual = true
         bar:SetMinMaxValues(0, s.duration)
@@ -264,6 +279,11 @@ function ns.UpdateBar(i)
 
     if not s.active then
         bar.manual = nil
+        ClearTimer(bar)
+        bar:SetMinMaxValues(0, 1)
+        bar:SetValue(0)
+        bar.bevel:Hide()
+        bar.shine:Hide()
         bar:SetStatusBarColor(c[1], c[2], c[3], 0)
         ns.SetBorder(bar, 0, 0, 0)
         ns.SetGlow(bar)
@@ -274,6 +294,8 @@ function ns.UpdateBar(i)
     end
 
     bar:SetAlpha(1)
+    bar.bevel:Show()
+    ns.SkinHeight(bar, db.height)
     if s.buff == "no" then
         ns.SetGlow(bar)
         if db.noBuffStyle == "red" then

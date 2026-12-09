@@ -250,9 +250,19 @@ function ns.RefreshSlot(i)
     local active
     if GetTotemDuration then
         active = dur ~= nil
-    elseif infoReadable then
-        active = name ~= nil and name ~= "" and (duration or 0) > 0
+        if active then
+            -- some clients hand back a zero duration for an empty slot
+            local zero = Call(dur.IsZero, dur)
+            local expired = Call(dur.HasExpired, dur)
+            if (not issecret(zero) and zero == true) or (not issecret(expired) and expired == true) then
+                active = false
+            end
+        end
     else
+        active = infoReadable
+    end
+    -- when the game lets us read the slot, an empty name means no totem
+    if active and infoReadable and (not name or name == "" or not duration or duration == 0) then
         active = false
     end
 
