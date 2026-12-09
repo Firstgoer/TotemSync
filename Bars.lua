@@ -298,8 +298,18 @@ function ns.UpdateBar(i)
     ns.SkinHeight(bar, db.height)
     if s.buff == "no" then
         ns.SetGlow(bar)
-        if db.noBuffStyle == "red" then
+        local style = db.noBuffStyle
+        if style == "red" then
             bar:SetStatusBarColor(NO_BUFF_BORDER[1], NO_BUFF_BORDER[2], NO_BUFF_BORDER[3], 1)
+            bar.border:SetColorTexture(0, 0, 0, 1)
+        elseif style == "shadow" then
+            -- the element colour in shadow, nothing else
+            bar:SetStatusBarColor(c[1] * 0.35, c[2] * 0.35, c[3] * 0.35, 1)
+            bar.border:SetColorTexture(0, 0, 0, 1)
+        elseif style == "gray" then
+            -- the element colour with the colour taken out, slightly dimmed
+            local lum = (c[1] * 0.299 + c[2] * 0.587 + c[3] * 0.114) * 0.6
+            bar:SetStatusBarColor(lum, lum, lum, 1)
             bar.border:SetColorTexture(0, 0, 0, 1)
         else
             bar:SetStatusBarColor(c[1] * 0.4, c[2] * 0.4, c[3] * 0.4, 1)

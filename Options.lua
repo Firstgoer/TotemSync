@@ -93,6 +93,8 @@ local function BuildPanel()
     Dropdown("noBuffStyle", L["Totem up, no buff"], {
         { "dim", L["Dim with red outline"] },
         { "red", L["Solid red"] },
+        { "shadow", L["Shadowed"] },
+        { "gray", L["Grayscale"] },
     }, L["How a bar looks when the totem is down but its buff isn't on you."])
     Checkbox("rangeEstimate", L["Estimate range in combat"],
         L["Open world only: when the game hides your buffs in combat, guess from how far you are from where you dropped the totem."])
