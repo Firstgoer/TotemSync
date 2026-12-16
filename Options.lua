@@ -139,8 +139,10 @@ local function BuildPanel()
     Checkbox("alertFear", SpellLabel(8143, L["Tremor Totem"]), L["Mobs that fear, charm or put to sleep."])
     Checkbox("alertPoison", SpellLabel(8166, L["Poison Cleansing Totem"]), L["Mobs that poison."])
     Checkbox("alertDisease", SpellLabel(8170, L["Disease Cleansing Totem"]), L["Mobs that cause diseases."])
-    Checkbox("alertDungeon", L["Dungeon reminder"],
-        L["Inside dungeons and raids the game hides which mob is which: show a dim reminder out of combat for what the dungeon's mobs cast, and a full alert when a boss fight that needs it starts."])
+    Checkbox("alertCombat", L["Show alerts in combat"],
+        L["Keep the alerts on screen during a fight, for mobs joining a chain pull. Off: alerts only between fights."])
+    Checkbox("alertDungeonReminder", L["Dungeon reminder"],
+        L["Inside dungeons and raids the game hides which mob is which, so mob alerts can't work there. This shows dim icons for everything the dungeon's mobs cast, for as long as you're inside, and a full alert when a boss fight that needs it starts."])
     Checkbox("alertSound", L["Sound"], L["Play a sound when a new alert appears."])
     Dropdown("alertPosition", L["Alert position"], {
         { "ABOVE", L["Above the bars"] }, { "BELOW", L["Below the bars"] },

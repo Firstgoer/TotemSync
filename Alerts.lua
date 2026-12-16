@@ -105,9 +105,9 @@ local function Scan()
     seen = f
 end
 
--- the dungeon you're in (map id from GetInstanceInfo), out of combat only
+-- the dungeon you're in (map id from GetInstanceInfo): everything its mobs cast
 local function DungeonFlags()
-    if not ns.db.alertDungeon or InCombatLockdown() then return 0 end
+    if not ns.db.alertDungeonReminder then return 0 end
     local inInstance = Plain(Call(IsInInstance))
     if inInstance ~= true then return 0 end
     local mapId = Plain(select(8, Call(GetInstanceInfo)))
@@ -215,8 +215,8 @@ function ns.UpdateAlerts(force)
     if not frame then return end
     local db = ns.db
     local flagsNow = 0
-    local on = db.alerts and ns.isShaman
-    local strong = on and bit.bor(seen, bossFlags) or 0
+    local on = db.alerts and ns.isShaman and (db.alertCombat or not InCombatLockdown())
+    local strong = on and bit.bor(seen, db.alertDungeonReminder and bossFlags or 0) or 0
     local weak = on and DungeonFlags() or 0
     for i, b in ipairs(icons) do
         local a = b.alert

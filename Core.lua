@@ -73,7 +73,8 @@ ns.defaults = {
     alertFear = true,
     alertPoison = true,
     alertDisease = true,
-    alertDungeon = true,
+    alertDungeonReminder = false,  -- (was alertDungeon, on by default: read as a bug)
+    alertCombat = true,
     alertSound = false,
     alertSize = 24,
     alertPosition = "ABOVE",
@@ -546,6 +547,10 @@ function ns.Debug()
         end
     end
     if ns.AlertState then
+        local inInstance, instanceType = Call(IsInInstance)
+        local instanceId = select(8, Call(GetInstanceInfo))
+        p(("instance: %s (%s) id=%s combat=%s"):format(fmt(inInstance), fmt(instanceType), fmt(instanceId),
+            tostring(InCombatLockdown())))
         local around, boss, dungeon, npc, plates, readable = ns.AlertState()
         p(("alerts: around=%d boss=%d dungeon=%d (1 fear, 2 poison, 4 disease) target npc=%s nameplates=%d readable=%d"):format(
             around, boss, dungeon, tostring(npc), plates, readable))

@@ -35,9 +35,11 @@ once the totem is down.
   each spell does from the Forever client's spell data, with the cmangos Classic database
   for dungeons, bosses and mobs the scan lacks (`tools/README_mobs.md`). Mobs whose poison
   or disease lands on your party out of combat are learned and saved.
-- Inside dungeons and raids WoW: Forever hides which mob is which, so there you get a
-  dim reminder out of combat for what that dungeon's mobs cast, and a full alert at the
-  start of a boss fight that needs it.
+- Inside dungeons and raids WoW: Forever hides which mob is which, so per-mob alerts
+  can't work there. The optional *Dungeon reminder* shows dim icons for everything that
+  dungeon's mobs cast, plus a full alert when a boss fight that needs it starts.
+- *Show alerts in combat* (on by default) keeps alerts up during fights, for mobs joining
+  a chain pull.
 
 ## Commands
 - `/tsync` or `/totemsync` — options (also in Options › AddOns › TotemSync)

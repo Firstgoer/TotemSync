@@ -1,3 +1,11 @@
+0.3.2
+- "Show alerts in combat" setting (on by default): keep alerts up during a fight for
+  mobs joining a chain pull, or turn it off to see them only between fights
+- Dungeon reminder is now off by default: inside dungeons it lit every icon a
+  dungeon's mobs could need (all three in Sunken Temple) with no mob around, which read
+  as a bug. Boss-fight alerts follow the same setting
+- /tsync debug shows the instance and combat state
+
 0.3.1
 - Performance: the alert scan reads one value per nameplate and caches each mob's
   threat, runs once per burst of nameplate events instead of once per event, and stops
